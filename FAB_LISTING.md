@@ -33,6 +33,26 @@ It is built for large teams, long productions, technical artists, tools programm
 - Export Markdown and JSON audit reports.
 - Use commandlet-friendly audits for CI and build-gate workflows.
 
+## Technical Information
+
+- Plugin type: Editor plugin.
+- Code module: `DeprecationManager` - Editor.
+- Blueprints: 0.
+- Network replicated: No.
+- Requires Unreal's Data Validation plugin.
+- Replacement hints are stored in a configurable project metadata JSON file.
+- The plugin does not modify Unreal's native Blueprint deprecation flag.
+
+## Documentation
+
+- [Quick Start](docs/QUICK_START.md)
+- [Core Workflows](docs/WORKFLOWS.md)
+- [Settings Reference](docs/SETTINGS.md)
+- [Reports and CI](docs/REPORTS_AND_CI.md)
+- [Engine Version Notes](docs/ENGINE_VERSION_NOTES.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [FAQ](FAQ.md)
+
 ## Ideal For
 
 - Large Unreal Engine projects.
@@ -49,4 +69,3 @@ Keep your project clean.
 Protect your pipeline.
 
 Stop deprecated assets from coming back.
-

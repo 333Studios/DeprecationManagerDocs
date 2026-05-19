@@ -2,82 +2,145 @@
 
 **Stop old assets from sneaking back into production.**
 
-Deprecation Manager is an editor-only Unreal Engine 5 plugin for teams that need a clear, visible, and enforceable way to mark outdated assets as **Deprecated**.
+Deprecation Manager is an editor-focused Unreal Engine 5 plugin that gives teams a real **do not use this anymore** workflow for project assets.
 
-In large Unreal projects, legacy content tends to survive forever. A Blueprint, material, mesh, texture, animation, or other asset gets replaced, but the old version stays buried somewhere in the project. Months later, someone drags it back into production by mistake.
+You replace a Blueprint, material, mesh, texture, animation, or UI asset, but the old one still sits somewhere in the project forever. Months later, someone drags it back into production by mistake. Deprecation Manager makes that legacy content visible, auditable, and harder to reuse accidentally.
 
-Deprecation Manager gives your project a real **do not use this anymore** workflow.
+## What It Does
 
-## Key Features
+- Mark Unreal assets as **Deprecated**.
+- Show a clear warning badge in the Content Browser.
+- Add optional replacement asset hints.
+- Scan the project for deprecated assets, unused candidates, and deprecated assets that are still referenced.
+- Detect deprecated assets referenced or loaded during Play In Editor.
+- Report deprecated usage through Unreal Data Validation.
+- Move selected legacy assets into a quarantine folder.
+- Export Markdown and JSON audit reports.
+- Run commandlet-friendly audits for CI and build-gate workflows.
 
-- Mark assets as **Deprecated** from the Content Browser or manager window.
-- Show a large warning badge directly on deprecated assets.
-- Store optional replacement asset hints so users know what to use instead.
-- Audit deprecated assets, unused candidates, and deprecated assets still referenced.
-- Detect deprecated assets during Play In Editor with a summarized PIE Guard notification.
-- Report deprecated usage through Unreal Data Validation as warnings or errors.
-- Move selected legacy assets into a quarantine folder such as `/Game/DeprecatedAssets`.
-- Export audit reports as Markdown and JSON.
-- Run commandlet-friendly audits for CI or build-gate workflows.
+## Documentation
 
-## Basic Workflow
+- [Quick Start](docs/QUICK_START.md)
+- [Core Workflows](docs/WORKFLOWS.md)
+- [Settings Reference](docs/SETTINGS.md)
+- [Reports and CI](docs/REPORTS_AND_CI.md)
+- [Engine Version Notes](docs/ENGINE_VERSION_NOTES.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [FAQ](FAQ.md)
+- [Fab Listing Copy](FAB_LISTING.md)
 
-1. Select one or more assets in the Content Browser.
-2. Right-click and choose **Deprecation Manager > Mark as Deprecated**.
-3. Optionally set a replacement asset.
-4. Open **Tools > Deprecation Manager**.
-5. Run **Scan Project**.
-6. Review deprecated assets, unused candidates, referenced deprecated assets, and replacement hints.
-7. Use validation, PIE Guard, reports, quarantine, or CI commandlets to enforce cleanup.
+## Quick Start
 
-## Replacement Assets
+1. Install the plugin into your Unreal Engine project.
+2. Enable **Deprecation Manager** from **Edit > Plugins**.
+3. Restart the editor if Unreal asks you to.
+4. Select one or more assets in the Content Browser.
+5. Right-click and choose **Deprecation Manager > Mark as Deprecated**.
+6. Open **Tools > Deprecation Manager**.
+7. Press **Scan Project** to audit deprecated assets, unused candidates, and referenced deprecated assets.
 
-Deprecated assets can store an optional replacement asset.
+For the full walkthrough, see [Quick Start](docs/QUICK_START.md).
 
-This helps artists, designers, and developers understand what they should use instead without asking around or digging through project history.
+## Main Concepts
 
-## PIE Guard
+### Deprecated Asset
 
-PIE Guard detects deprecated assets that are loaded or referenced during Play In Editor.
+An asset marked as outdated and not intended for new production use. The asset is not deleted and can be cleared later if needed.
 
-Instead of showing one notification per asset, Deprecation Manager shows a single summary notification and logs the detailed asset list to the Output Log.
+### Replacement Asset
 
-```text
-DEPRECATION MANAGER: 3 deprecated asset(s) were loaded or referenced in PIE. Check the Output Log for details.
-```
+An optional hint that points users to the asset they should use instead. This is useful when a legacy Blueprint, material, mesh, texture, or animation has a known successor.
 
-## Data Validation
+### Referenced Deprecated Asset
 
-Deprecation Manager integrates with Unreal's Data Validation system.
+A deprecated asset that is still referenced by other project content. These are the assets most likely to cause pipeline issues because they are still part of active content.
 
-Validation can be configured as:
+### Unused Candidate
 
-- **Disabled**: skip validation.
-- **Warning**: report deprecated assets without blocking workflows.
-- **Error**: fail validation when deprecated assets are detected.
+An asset that currently appears to have no project references. Deprecation Manager does not automatically mark unused assets as deprecated, because unused does not always mean unwanted.
 
-## Quarantine Folder
+### Quarantine Folder
 
-Deprecated assets can be moved into a quarantine folder to reduce accidental reuse.
-
-Default:
+A configurable folder used to isolate legacy assets from active production folders. The default path is:
 
 ```text
 /Game/DeprecatedAssets
 ```
 
+## Typical Team Workflow
+
+```mermaid
+flowchart LR
+    A["Replace old asset"] --> B["Mark old asset as Deprecated"]
+    B --> C["Set replacement asset"]
+    C --> D["Scan project"]
+    D --> E{"Still referenced?"}
+    E -- "Yes" --> F["Fix references or report issue"]
+    E -- "No" --> G["Move to quarantine folder"]
+    F --> H["Validate / run CI audit"]
+    G --> H
+```
+
+## Editor Features
+
+- Content Browser right-click actions.
+- Visual deprecated badge overlays.
+- Rich deprecated asset tooltip.
+- Dedicated Deprecation Manager audit window.
+- Bulk mark and clear actions.
+- Replacement asset assignment.
+- Quarantine action.
+- Markdown and JSON report export.
+- Project Settings integration.
+
+## Validation and Runtime Guard
+
+Deprecation Manager can report deprecated asset usage through two safety nets:
+
+- **Data Validation**: reports deprecated asset issues during validation workflows as warnings or errors.
+- **PIE Guard**: detects deprecated assets referenced or loaded during Play In Editor and shows one summarized notification per PIE session.
+
+Example PIE Guard summary:
+
+```text
+DEPRECATION MANAGER: 3 deprecated asset(s) were loaded or referenced in PIE. Check the Output Log for details.
+```
+
+## Commandlet Usage
+
+Deprecation Manager includes an audit commandlet for automated checks:
+
+```text
+UnrealEditor-Cmd.exe YourProject.uproject -run=DeprecationManagerAudit -FailOnReferencedDeprecated
+```
+
+Common parameters:
+
+- `-FailOnReferencedDeprecated`
+- `-NoFailOnReferencedDeprecated`
+- `-ReportAll`
+
+See [Reports and CI](docs/REPORTS_AND_CI.md) for more details.
+
 ## Engine Version Notes
 
-Deprecation Manager is designed for Unreal Engine 5.
+The plugin supports its core workflow across supported UE5 versions.
 
-The deprecated marker, manager window, audit workflow, validation, replacement hints, quarantine workflow, reports, commandlet, and PIE Guard are supported across the plugin's supported UE5 versions.
+Native Content Browser filtering depends on Unreal's `UserAssetTagsEditor` support. In UE versions that do not include that system, deprecated assets can still be marked, displayed, audited, validated, guarded in PIE, quarantined, and reported, but native Content Browser filtering is not available.
 
-Content Browser filtering uses Unreal's native User Asset Tags workflow where available. In older UE versions that do not include UserAssetTagsEditor, deprecated assets can still be marked, displayed, audited, validated, and guarded, but the native Content Browser filter is not available.
+See [Engine Version Notes](docs/ENGINE_VERSION_NOTES.md).
 
 ## Important Notes
 
 - Deprecation Manager is an editor plugin.
-- PIE Guard runs in editor Play In Editor workflows.
-- It does not modify Unreal's native Blueprint deprecation flag.
-- It is designed to mark project assets safely without recompiling Blueprints just to apply a deprecated marker.
+- It is not intended to be included in packaged runtime builds.
+- PIE Guard is designed for Play In Editor workflows.
+- The plugin stores its own deprecation metadata.
+- The plugin does not modify Unreal's native Blueprint deprecation flag.
+- Unreal's **Data Validation** plugin must be enabled.
 
+## Support
+
+Use this repository as the public documentation hub for Deprecation Manager.
+
+For questions, bug reports, and workflow requests, use the support channel provided with the Fab listing.
